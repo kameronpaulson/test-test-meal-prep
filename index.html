@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width,initial-scale=1" />
+	<title>Prep Studio — Modern Meal Prep</title>
+	<style>
+		:root{
+			--bg:#07090d;
+			--surface:#0f1218;
+			--card:#121621;
+			--border:rgba(255,255,255,0.08);
+			--text:#e9ecf2;
+			--muted:#9aa3b5;
+			--accent:#b5ff7d;
+		}
+		*{box-sizing:border-box}
+		html,body{min-height:100%;margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);}
+		body{
+			display:flex;
+			align-items:center;
+			justify-content:center;
+			padding:36px 18px 48px;
+			background:radial-gradient(120% 80% at 30% 0%, rgba(181,255,125,0.08), transparent 55%), #07090d;
+		}
+		.frame{width:min(1080px,96vw);}
+		.topbar{
+			display:flex;
+			align-items:center;
+			justify-content:space-between;
+			margin-bottom:16px;
+			color:var(--muted);
+		}
+		.brand{font-weight:700;letter-spacing:-0.02em;color:var(--text);}
+		.badge{
+			display:inline-flex;
+			align-items:center;
+			gap:6px;
+			padding:6px 12px;
+			border-radius:999px;
+			border:1px solid var(--border);
+			background:rgba(255,255,255,0.04);
+			color:var(--muted);
+			font-size:0.9rem;
+		}
+		.shell{
+			display:grid;
+			grid-template-columns:1.1fr 1fr;
+			gap:14px;
+			align-items:start;
+		}
+		.panel{
+			background:linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0.01));
+			border:1px solid var(--border);
+			border-radius:22px;
+			box-shadow:0 20px 60px rgba(0,0,0,0.55);
+			padding:26px;
+		}
+		.kicker{
+			color:var(--accent);
+			font-weight:600;
+			font-size:0.95rem;
+			text-transform:uppercase;
+			letter-spacing:0.08em;
+		}
+		h1{
+			margin:8px 0 6px;
+			font-size:2.1rem;
+			letter-spacing:-0.02em;
+		}
+		p.lead{
+			margin:0 0 18px;
+			color:var(--muted);
+			font-size:1rem;
+			line-height:1.6;
+			max-width:680px;
+		}
+		.tagline{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;color:var(--muted)}
+		.tagline span{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,0.03)}
+		.result-card{
+			background:var(--card);
+			border-radius:18px;
+			border:1px solid var(--border);
+			padding:18px;
+			backdrop-filter:blur(6px);
+			position:relative;
+			overflow:hidden;
+		}
+		.photo{
+			width:66px;
+			height:66px;
+			border-radius:16px;
+			flex-shrink:0;
+			background:linear-gradient(135deg,#1f2432,#0c1018);
+			display:flex;
+			align-items:center;
+			justify-content:center;
+			font-weight:800;
+			color:rgba(255,255,255,0.92);
+			border:1px solid var(--border);
+			letter-spacing:-0.02em;
+			background-size:cover;
+			background-position:center;
+			position:relative;
+			overflow:hidden;
+		}
+		.photo::after{
+			content:'';
+			position:absolute;
+			inset:0;
+			background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,0.35));
+		}
+		.result-body{display:flex;flex-direction:column;gap:6px;flex:1;}
+		.result-label{
+			display:flex;
+			align-items:center;
+			justify-content:space-between;
+			color:var(--muted);
+			font-size:0.92rem;
+			margin-bottom:8px;
+		}
+		.pill{
+			padding:6px 10px;
+			border-radius:999px;
+			background:rgba(255,255,255,0.05);
+			color:var(--muted);
+			font-weight:600;
+			font-size:0.9rem;
+		}
+		.result{
+			position:relative;
+			min-height:82px;
+			display:flex;
+			align-items:center;
+			justify-content:space-between;
+			gap:12px;
+			padding:14px 16px;
+			border-radius:12px;
+			background:rgba(255,255,255,0.02);
+			font-weight:700;
+			font-size:1.1rem;
+			line-height:1.4;
+			color:#fff;
+			backdrop-filter:blur(6px);
+			z-index:1;
+		}
+		.result .title{font-size:1.06rem;font-weight:700;line-height:1.35;}
+		.controls{
+			display:flex;
+			gap:10px;
+			margin-top:12px;
+			flex-wrap:wrap;
+		}
+		button{
+			cursor:pointer;
+			border:0;
+			border-radius:12px;
+			padding:12px 16px;
+			font-weight:700;
+			font-size:0.98rem;
+			letter-spacing:0.01em;
+			color:#060808;
+			background:linear-gradient(120deg,var(--accent),#d8ffbc);
+			box-shadow:0 10px 35px rgba(181,255,125,0.25);
+			transition:transform 160ms ease, box-shadow 160ms ease, opacity 120ms ease;
+		}
+		button:hover{transform:translateY(-1px);box-shadow:0 15px 40px rgba(181,255,125,0.35)}
+		button:active{transform:translateY(0)}
+		button.secondary{
+			background:rgba(255,255,255,0.04);
+			color:var(--text);
+			box-shadow:none;
+			border:1px solid var(--border);
+		}
+		button.secondary:hover{border-color:rgba(255,255,255,0.12)}
+		.toggle{display:none}
+		.controls.show-toggle .toggle{display:inline-flex}
+		.note{
+			margin-top:10px;
+			color:var(--muted);
+			font-size:0.9rem;
+			display:flex;
+			align-items:center;
+			gap:10px;
+		}
+		.note kbd{
+			padding:6px 9px;
+			border-radius:8px;
+			border:1px solid var(--border);
+			background:rgba(255,255,255,0.03);
+			color:var(--text);
+			font-weight:600;
+			font-size:0.85rem;
+		}
+		.recipe{
+			margin-top:16px;
+			border-top:1px solid var(--border);
+			padding-top:14px;
+			display:none;
+			gap:14px;
+			grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+		}
+		.recipe.active{display:grid;}
+		.recipe h3{
+			margin:0 0 8px;
+			font-size:1rem;
+			color:var(--text);
+			letter-spacing:-0.01em;
+		}
+		.recipe ul{list-style:none;margin:0;padding:0;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+		.recipe li{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid var(--border)}
+		.instructions{
+			grid-column:1/-1;
+			padding:12px;
+			border-radius:12px;
+			border:1px solid var(--border);
+			background:rgba(255,255,255,0.02);
+		}
+		.instructions h4{
+			margin:0 0 10px;
+			font-size:0.98rem;
+			color:var(--text);
+			letter-spacing:-0.01em;
+		}
+		.instructions ol{margin:0;padding-left:18px;color:var(--muted);display:flex;flex-direction:column;gap:8px;}
+		.allergen-toggle{position:relative;display:inline-block;margin-top:8px;}
+		.allergen-trigger{padding:10px 12px;font-size:0.92rem;}
+		.allergen-menu{
+			position:absolute;
+			top:110%;
+			left:0;
+			min-width:240px;
+			background:var(--card);
+			border:1px solid var(--border);
+			border-radius:14px;
+			box-shadow:0 18px 40px rgba(0,0,0,0.4);
+			padding:10px;
+			display:none;
+			flex-direction:column;
+			gap:8px;
+			z-index:10;
+		}
+		.allergen-menu.open{display:flex;}
+		.allergen-menu label{
+			display:flex;
+			align-items:center;
+			gap:8px;
+			padding:8px 10px;
+			border-radius:10px;
+			background:rgba(255,255,255,0.02);
+			border:1px solid var(--border);
+			color:var(--text);
+			font-size:0.94rem;
+		}
+		.allergen-menu input{accent-color:var(--accent);}
+		.adjustments{
+			margin-top:8px;
+			color:var(--muted);
+			font-size:0.9rem;
+			grid-column:1/-1;
+		}
+		.panel.list{display:flex;flex-direction:column;gap:12px;}
+		.list-head{
+			display:flex;
+			align-items:center;
+			justify-content:space-between;
+			color:var(--muted);
+			font-size:0.95rem;
+		}
+		.meal-list{
+			display:grid;
+			grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+			gap:10px;
+		}
+		.meal{
+			padding:10px 12px;
+			border-radius:12px;
+			border:1px solid var(--border);
+			background:rgba(255,255,255,0.02);
+			color:var(--text);
+			font-size:0.95rem;
+			display:flex;
+			align-items:center;
+			gap:10px;
+			line-height:1.35;
+			justify-content:flex-start;
+		}
+		.meal .thumb{
+			width:44px;
+			height:44px;
+			border-radius:12px;
+			border:1px solid var(--border);
+			display:flex;
+			align-items:center;
+			justify-content:center;
+			font-weight:700;
+			color:#0a0c10;
+			background:linear-gradient(135deg,#d8ffbc,#b5ff7d);
+			flex-shrink:0;
+			background-size:cover;
+			background-position:center;
+			position:relative;
+			overflow:hidden;
+		}
+		.meal .meta{display:flex;flex-direction:column;gap:4px;}
+		.meal .meta strong{font-size:0.97rem;}
+		.meal .meta span{color:var(--muted);font-size:0.88rem;}
+		.lineup-actions{display:flex;justify-content:flex-end;gap:8px;align-items:center;}
+		.subtle{color:var(--muted);font-size:0.9rem;}
+		.small-btn{padding:10px 12px;font-size:0.9rem;}
+		.fade{animation:fadeIn 320ms ease}
+		@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+		@media (max-width:900px){
+			.shell{grid-template-columns:1fr;gap:12px}
+			body{padding:22px 12px 34px}
+			h1{font-size:1.8rem}
+		}
+	</style>
+</head>
+<body>
+	<div class="frame">
+		<header class="topbar">
+			<div class="brand">Prep Studio</div>
+			<div class="badge">Curated · 200 dishes</div>
+		</header>
+
+		<main class="shell" role="main">
+			<section class="panel">
+				<div class="kicker">Meal prep</div>
+				<h1>Simpler, chef-ready picks.</h1>
+				<p class="lead">Shuffle clean, flavorful meals in one tap. Keep the details tucked away until you are ready to shop.</p>
+
+				<div class="tagline">
+					<span>Fast to cook</span>
+					<span>Balanced macros</span>
+					<span>Smart grocery sections</span>
+				</div>
+
+				<div class="result-card">
+					<div class="result-label">
+						<span>Today’s pick</span>
+						<span class="pill" id="result-pill">Waiting</span>
+					</div>
+					<div id="result" class="result" aria-live="polite">
+						<div id="result-photo" class="photo" aria-hidden="true">🍽️</div>
+						<div class="result-body">
+							<span class="title">Tap “Choose meal” to begin</span>
+						</div>
+					</div>
+					<div id="controls" class="controls">
+						<button id="choose">Choose meal</button>
+						<button id="surprise" class="secondary">Surprise mix</button>
+						<button id="copy" class="secondary">Copy</button>
+						<button id="toggle" class="secondary toggle" aria-expanded="false">View recipe</button>
+					</div>
+					<div class="allergen-toggle">
+						<button id="allergen-trigger" class="secondary allergen-trigger" aria-expanded="false">Modify allergens</button>
+						<div id="allergen-menu" class="allergen-menu" role="menu" aria-label="Allergen adjustments">
+							<label><input type="checkbox" data-allergen="gluten" /> Gluten-free</label>
+							<label><input type="checkbox" data-allergen="dairy" /> Dairy-free</label>
+							<label><input type="checkbox" data-allergen="nuts" /> Nut-free</label>
+							<label><input type="checkbox" data-allergen="shellfish" /> Shellfish-free</label>
+						</div>
+					</div>
+					<div id="recipe" class="recipe" aria-live="polite"></div>
+				</div>
+
+				<div class="note">
+					<span>Shortcuts</span>
+					<kbd>Space</kbd>
+					<kbd>c</kbd>
+					<span>to pick / copy</span>
+				</div>
+			</section>
+
+			<section class="panel list" aria-label="Meal lineup">
+				<div class="list-head">
+					<span>Lineup preview</span>
+					<span class="subtle">First picks shown • expand for all 200</span>
+				</div>
+				<div id="meal-list" class="meal-list"></div>
+				<div class="lineup-actions">
+					<span class="subtle" id="lineup-count"></span>
+					<button id="lineup-toggle" class="secondary small-btn">Show full lineup</button>
+				</div>
+			</section>
+		</main>
+	</div>
+
+	<script>
+		(function(){
+			const classics = [
+				'Grilled Lemon Herb Chicken with Roasted Veggies',
+				'Spaghetti Carbonara with Garlic Bread',
+				'Teriyaki Salmon Bowl with Steamed Rice',
+				'Vegetarian Buddha Bowl with Tahini Dressing',
+				'Beef Tacos with Fresh Pico de Gallo',
+				'Creamy Mushroom Risotto with Parmesan',
+				'Chicken Caesar Wraps with Crispy Romaine',
+				'Shrimp Stir-Fry with Broccoli and Cashews',
+				'Loaded Sweet Potato with Black Beans & Avocado',
+				'Margherita Pizza with Fresh Basil',
+				'Chicken Tikka Masala',
+				'Beef Bourguignon',
+				'Shrimp Scampi Linguine',
+				'Pad Thai',
+				'Greek Chicken Gyros',
+				'Butter Chicken',
+				'Garlic Butter Shrimp',
+				'Caprese Chicken',
+				'Baked Ziti',
+				'Crispy Orange Chicken',
+				'Sesame Ginger Tofu Stir-Fry',
+				'Pesto Pasta with Cherry Tomatoes',
+				'BBQ Pulled Pork Sandwiches',
+				'Chili Lime Shrimp Tacos',
+				'Korean Beef Bulgogi Bowls',
+				'Miso Glazed Salmon',
+				'Lemon Garlic Tilapia',
+				'Honey Garlic Chicken Thighs',
+				'Creamy Tuscan Chicken',
+				'Cilantro Lime Rice Bowls',
+				'Chicken Fajitas',
+				'Shakshuka',
+				'Eggplant Parmesan',
+				'Stuffed Bell Peppers',
+				'Thai Green Curry',
+				'Red Lentil Dahl',
+				'Chicken Alfredo',
+				'Beef Stroganoff',
+				'Tuna Poke Bowl',
+				'Crispy Fish Tacos',
+				'Buffalo Cauliflower Wraps',
+				'Veggie Fried Rice',
+				'BBQ Chicken Flatbread',
+				'Pork Carnitas',
+				'Lamb Kofta Pitas',
+				'Harissa Roasted Chicken',
+				'Turkey Meatball Marinara',
+				'Chipotle Chicken Burrito Bowl',
+				'Mediterranean Quinoa Salad',
+				'Salmon Nicoise Salad',
+				'Coconut Shrimp Curry',
+				'Pho with Rice Noodles',
+				'Chicken Noodle Soup',
+				'Garlic Butter Steak Bites',
+				'Breakfast Burritos with Bacon and Eggs',
+				'Gnocchi with Pesto',
+				'Creamy Tomato Basil Soup',
+				'Greek Salad with Feta',
+				'Falafel Pita Pockets',
+				'Cauliflower Tikka',
+				'Cajun Shrimp Pasta',
+				'Moroccan Chickpea Stew',
+				'Panzanella Salad',
+				'Chicken Shawarma Plate',
+				'Beef Chili',
+				'Pasta Primavera',
+				'Chicken Piccata',
+				'Garlic Butter Lobster Tails',
+				'Ramen with Soft Eggs',
+				'Burrata Caprese',
+				'Blackened Salmon with Mango Salsa',
+				'Turkey Chili',
+				'Pork Schnitzel',
+				'Coconut Lime Chicken',
+				'Zesty Quinoa Taco Bowls',
+				'Thai Basil Beef',
+				'Spinach Artichoke Pasta',
+				'BBQ Jackfruit Sandwiches',
+				'Roasted Vegetable Lasagna',
+				'Panko Crusted Cod',
+				'Garlic Miso Eggplant',
+				'Chana Masala',
+				'Summer Corn Chowder'
+			];
+
+			const proteins = ['Chicken','Salmon','Shrimp','Beef','Pork','Tofu','Veggie','Turkey','Lamb','Cod'];
+			const styles = [
+				'Herb Roasted Sheet Pan',
+				'Teriyaki Bowl',
+				'Chimichurri Plate',
+				'Coconut Curry',
+				'Pesto Pasta',
+				'Garlic Butter Skillet',
+				'Street Tacos',
+				'Burrito Bowl',
+				'Mediterranean Salad',
+				'Sesame Stir-Fry',
+				'Harissa Bowl',
+				'Creamy Orzo',
+				'Grain Bowl',
+				'Crunchy Lettuce Wraps'
+			];
+			const finishes = [
+				'with Charred Broccolini',
+				'with Roasted Veggies',
+				'with Lemon Rice',
+				'with Avocado Salsa',
+				'with Warm Pita',
+				'with Pickled Onions',
+				'with Crispy Potatoes',
+				'with Tahini Drizzle',
+				'with Sweet Chili Glaze',
+				'with Herb Quinoa'
+			];
+
+			const generated = [];
+			for(const p of proteins){
+				for(const s of styles){
+					for(const f of finishes){
+						generated.push(`${p} ${s} ${f}`);
+					}
+				}
+			}
+
+			const topNames = Array.from(new Set([...classics, ...generated])).slice(0, 200);
+
+			const templates = [
+				{
+					key:'shellfish',
+					match:['shrimp','prawn','lobster','crab','scampi'],
+					protein:'shrimp',
+					sections:{
+						Produce:['Garlic','Ginger','Green onions','Lime'],
+						Protein:['{protein}'],
+						Pantry:['Jasmine rice or noodles','Soy sauce','Honey','Rice vinegar','Sesame oil'],
+						Dairy:[]
+					},
+					steps:[
+						"Cook rice or noodles until ready; keep warm.",
+						"Stir-fry aromatics in oil, then add {protein} until just pink.",
+						"Finish with soy, honey, and vinegar; toss with greens and serve over grains."
+					],
+					allergens:{gluten:false,dairy:false,nuts:false,shellfish:true}
+				},
+				{
+					key:'seafood',
+					match:['salmon','cod','tilapia','tuna','mahi','halibut'],
+					protein:'salmon fillet',
+					sections:{
+						Produce:['Lemon','Garlic','Broccolini'],
+						Protein:['{protein}'],
+						Pantry:['Olive oil','Sea salt','Black pepper','Grain or rice'],
+						Dairy:['Plain yogurt (sauce)']
+					},
+					steps:[
+						"Roast or pan-sear {protein} with salt, pepper, and lemon until flaky.",
+						"Roast broccolini with olive oil until crisp-tender.",
+						"Serve with grains and a spoon of yogurt-lemon sauce."
+					],
+					allergens:{gluten:false,dairy:true,nuts:false,shellfish:false}
+				},
+				{
+					key:'pasta',
+					match:['pasta','spaghetti','penne','orzo','linguine','fettuccine','carbonara','primavera','ziti','gnocchi','cacio'],
+					protein:'chicken breast',
+					sections:{
+						Produce:['Garlic','Shallot','Cherry tomatoes','Fresh basil'],
+						Protein:['{protein} or white beans'],
+						Pantry:['Pasta or noodles','Olive oil','Sea salt','Black pepper'],
+						Dairy:['Parmesan or pecorino']
+					},
+					steps:[
+						"Boil salted water; cook pasta until al dente.",
+						"Sauté garlic and shallot in olive oil, then warm {protein} and tomatoes.",
+						"Toss pasta with sauce and starchy water, finish with basil and parmesan."
+					],
+					allergens:{gluten:true,dairy:true,nuts:false,shellfish:false}
+				},
+				{
+					key:'chicken',
+					match:['chicken'],
+					protein:'chicken thighs',
+					sections:{
+						Produce:['Lemon or lime','Garlic','Greens'],
+						Protein:['{protein}'],
+						Pantry:['Olive oil','Smoked paprika','Salt','Black pepper','Rice or potatoes'],
+						Dairy:['Greek yogurt (optional sauce)']
+					},
+					steps:[
+						"Season {protein} with oil, paprika, salt, pepper.",
+						"Sear until golden, then finish in a 400°F oven until done.",
+						"Serve over greens and grains with a squeeze of citrus."
+					],
+					allergens:{gluten:false,dairy:false,nuts:false,shellfish:false}
+				},
+				{
+					key:'beef',
+					match:['beef','steak','bulgogi','bourguignon','meatball','rib'],
+					protein:'flank steak',
+					sections:{
+						Produce:['Garlic','Onion','Fresh herbs'],
+						Protein:['{protein}'],
+						Pantry:['Soy sauce','Brown sugar','Olive oil','Cracked pepper','Rice or potatoes'],
+						Dairy:[]
+					},
+					steps:[
+						"Marinate {protein} with soy, sugar, garlic, and pepper.",
+						"Sear on high heat until caramelized; rest before slicing.",
+						"Serve with rice or potatoes and herbs."
+					],
+					allergens:{gluten:false,dairy:false,nuts:false,shellfish:false}
+				},
+				{
+					key:'pork',
+					match:['pork'],
+					protein:'pork shoulder or chops',
+					sections:{
+						Produce:['Onion','Garlic','Citrus'],
+						Protein:['{protein}'],
+						Pantry:['Olive oil','Cumin','Chili powder','Salt','Black pepper'],
+						Dairy:[]
+					},
+					steps:[
+						"Season {protein} with spices, salt, and pepper.",
+						"Sear then roast or braise until tender.",
+						"Shred or slice and serve with citrus and warm tortillas or rice."
+					],
+					allergens:{gluten:false,dairy:false,nuts:false,shellfish:false}
+				},
+				{
+					key:'veggie',
+					match:['tofu','chickpea','lentil','veg','cauliflower','quinoa','falafel','buddha','vegetarian','mushroom','jackfruit'],
+					protein:'tofu or chickpeas',
+					sections:{
+						Produce:['Sweet potato','Spinach','Onion','Tomato'],
+						Protein:['{protein}'],
+						Pantry:['Quinoa or rice','Olive oil','Smoked paprika','Cumin'],
+						Dairy:['Feta (optional)']
+					},
+					steps:[
+						"Roast veggies and {protein} with oil, paprika, and cumin at 425°F.",
+						"Cook grains until fluffy.",
+						"Layer bowls with greens, grains, roasted bits, and a fresh squeeze of citrus."
+					],
+					allergens:{gluten:false,dairy:false,nuts:false,shellfish:false}
+				},
+				{
+					key:'curry',
+					match:['curry','masala','korma','tikka','dal','dahl'],
+					protein:'chicken or chickpeas',
+					sections:{
+						Produce:['Onion','Garlic','Ginger','Cilantro'],
+						Protein:['{protein}'],
+						Pantry:['Curry paste or powder','Coconut milk','Rice','Oil'],
+						Dairy:[]
+					},
+					steps:[
+						"Sauté onion, garlic, and ginger in oil until soft.",
+						"Stir in curry paste and {protein}; coat well.",
+						"Pour coconut milk, simmer until tender; serve with rice and cilantro."
+					],
+					allergens:{gluten:false,dairy:false,nuts:false,shellfish:false}
+				},
+				{
+					key:'general',
+					match:[],
+					protein:'chef\'s choice protein',
+					sections:{
+						Produce:['Seasonal veggies','Garlic','Herbs'],
+						Protein:['{protein}'],
+						Pantry:['Olive oil','Salt','Black pepper','Grain or greens'],
+						Dairy:['Parmesan (optional)']
+					},
+					steps:[
+						"Roast or sear {protein} with salt, pepper, and olive oil.",
+						"Cook seasonal veggies until caramelized.",
+						"Serve over grains or greens with herbs."
+					],
+					allergens:{gluten:false,dairy:false,nuts:false,shellfish:false}
+				}
+			];
+
+			function pickTemplate(name){
+				const lower = name.toLowerCase();
+				return templates.find(t=>t.match.some(word=>lower.includes(word))) || templates[templates.length-1];
+			}
+
+			function guessProtein(name, fallback){
+				const lower = name.toLowerCase();
+				if(lower.includes('tofu')) return 'crispy tofu';
+				if(lower.includes('turkey')) return 'turkey breast';
+				if(lower.includes('lamb')) return 'lamb shoulder';
+				if(lower.includes('salmon')) return 'salmon fillet';
+				if(lower.includes('cod') || lower.includes('mahi') || lower.includes('halibut')) return 'white fish fillet';
+				if(lower.includes('shrimp') || lower.includes('prawn')) return 'shrimp';
+				if(lower.includes('beef')) return 'flank steak';
+				if(lower.includes('pork')) return 'pork shoulder';
+				if(lower.includes('tuna')) return 'tuna loin';
+				return fallback;
+			}
+
+			function replaceTokens(text, protein, name){
+				return text.replace(/\{protein\}/g, protein).replace(/\{name\}/g, name);
+			}
+
+			function materializeSections(sections, protein, name){
+				const out = {};
+				for(const [section, items] of Object.entries(sections)){
+					out[section] = (items || []).map(item=>replaceTokens(item, protein, name));
+				}
+				return out;
+			}
+
+			function buildRecipe(name){
+				const template = pickTemplate(name);
+				const protein = guessProtein(name, template.protein);
+				return {
+					title:name,
+					protein,
+					sections:materializeSections(template.sections, protein, name),
+					steps:template.steps.map(step=>replaceTokens(step, protein, name)),
+					allergens:template.allergens
+				};
+			}
+
+			function replaceForPrefs(text, prefs){
+				let updated = text;
+				if(prefs.gluten){
+					updated = updated
+						.replace(/pasta/ig,'gluten-free pasta')
+						.replace(/noodles?/ig,'rice noodles')
+						.replace(/bread|buns|baguette|flatbread/ig,'gluten-free bread')
+						.replace(/tortillas?/ig,'corn tortillas')
+						.replace(/soy sauce/ig,'tamari');
+				}
+				if(prefs.dairy){
+					updated = updated
+						.replace(/butter/ig,'olive oil')
+						.replace(/cream/ig,'coconut milk')
+						.replace(/cheddar|mozzarella|parmesan|pecorino|feta|burrata|cheese/ig,'dairy-free cheese')
+						.replace(/yogurt/ig,'coconut yogurt');
+				}
+				if(prefs.nuts){
+					updated = updated.replace(/almonds?|cashews?|peanuts?|walnuts?|pecans?|pistachios?/ig,'toasted sunflower seeds');
+				}
+				if(prefs.shellfish){
+					updated = updated.replace(/shrimp|prawns?/ig,'crispy tofu');
+					updated = updated.replace(/lobster|crab/ig,'white fish or tofu');
+				}
+				return updated;
+			}
+
+			function applyAllergenAdjustments(recipe, prefs){
+				const notes = [];
+				if(prefs.gluten) notes.push('Gluten-free tweaks: GF pasta/bread, corn tortillas, tamari.');
+				if(prefs.dairy) notes.push('Dairy-free tweaks: olive oil, coconut milk, dairy-free cheese/yogurt.');
+				if(prefs.nuts) notes.push('Nut-free tweaks: swapping nuts for toasted seeds.');
+				if(prefs.shellfish) notes.push('Shellfish-free tweaks: swapping shellfish for tofu or fish.');
+
+				const sections = {};
+				for(const [section, items] of Object.entries(recipe.sections)){
+					sections[section] = (items || []).map(item=>replaceForPrefs(item, prefs));
+				}
+
+				const steps = (recipe.steps || []).map(step=>replaceForPrefs(step, prefs));
+
+				return {sections, steps, notes};
+			}
+
+			function renderRecipeContent(sections, steps, notes){
+				const entries = Object.entries(sections).filter(([,items])=>items && items.length);
+				const ingredientBlocks = entries.map(([section, items])=>{
+					const cleanItems = items.map(item=>`<li>${item}</li>`).join('');
+					return `<div><h3>${section}</h3><ul>${cleanItems}</ul></div>`;
+				}).join('');
+				const stepList = steps.map(step=>`<li>${step}</li>`).join('');
+				const instructions = steps.length ? `<div class="instructions"><h4>Cook this (ELI5)</h4><ol>${stepList}</ol></div>` : '';
+				const noteBlock = notes.length ? `<div class="adjustments">Allergen adjustments: ${notes.join(' ')}</div>` : '';
+				return ingredientBlocks + instructions + noteBlock;
+			}
+
+			const recipes = topNames.map(buildRecipe);
+
+			const chooseBtn = document.getElementById('choose');
+			const surpriseBtn = document.getElementById('surprise');
+			const copyBtn = document.getElementById('copy');
+			const toggleBtn = document.getElementById('toggle');
+			const result = document.getElementById('result');
+			const resultPill = document.getElementById('result-pill');
+			const recipeEl = document.getElementById('recipe');
+			const controls = document.getElementById('controls');
+			const mealList = document.getElementById('meal-list');
+			const lineupCount = document.getElementById('lineup-count');
+			const lineupToggle = document.getElementById('lineup-toggle');
+			const allergenTrigger = document.getElementById('allergen-trigger');
+			const allergenMenu = document.getElementById('allergen-menu');
+			const allergenInputs = Array.from(allergenMenu.querySelectorAll('[data-allergen]'));
+
+			let currentRecipe = null;
+			const allergenPrefs = {gluten:false,dairy:false,nuts:false,shellfish:false};
+			let showFullLineup = false;
+
+			function hashHue(text){
+				let hash = 0;
+				for(let i=0;i<text.length;i++){ hash = (hash<<5) - hash + text.charCodeAt(i); hash |=0; }
+				return Math.abs(hash)%360;
+			}
+
+			function photoLabel(name){
+				return name.slice(0,1).toUpperCase();
+			}
+
+			function svgBackground(name){
+				const palette = [
+					['#c5ff8f','#0c1829'],
+					['#8ff3ff','#0b1021'],
+					['#ffd38f','#1a0f2f'],
+					['#ff8fbc','#0f1b2e'],
+					['#b18fff','#0d172b']
+				];
+				const idx = hashHue(name) % palette.length;
+				const [c1,c2] = palette[idx];
+				const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c1}" stop-opacity="0.85"/><stop offset="100%" stop-color="${c2}" stop-opacity="0.9"/></linearGradient></defs><rect width="200" height="200" fill="url(#g)"/><circle cx="60" cy="60" r="36" fill="rgba(255,255,255,0.16)"/><circle cx="150" cy="140" r="46" fill="rgba(255,255,255,0.08)"/><path d="M30 120 C80 90, 120 150, 190 110" stroke="rgba(255,255,255,0.25)" stroke-width="10" fill="none" stroke-linecap="round"/></svg>`;
+				return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+			}
+
+			function buildLineup(){
+				const list = showFullLineup ? recipes : recipes.slice(0, 12);
+				mealList.innerHTML = list.map((meal, idx)=>(
+					`<div class="meal">
+						<div class="thumb" id="thumb-${idx}" role="img" aria-label="${meal.title}">${photoLabel(meal.title)}</div>
+						<div class="meta">
+							<strong>${meal.title}</strong>
+							<span>${meal.protein || 'Chef pick'}</span>
+						</div>
+					</div>`
+				)).join('');
+				list.forEach((meal, idx)=>{
+					const el = document.getElementById(`thumb-${idx}`);
+					if(el) el.style.backgroundImage = svgBackground(meal.title);
+				});
+				lineupCount.textContent = showFullLineup ? 'Showing all 200' : 'Showing first 12 of 200';
+				lineupToggle.textContent = showFullLineup ? 'Show less' : 'Show full lineup';
+			}
+
+			function pickRandom() {
+				const i = Math.floor(Math.random() * recipes.length);
+				return recipes[i];
+			}
+
+			function show(recipe){
+				currentRecipe = recipe;
+				result.classList.remove('fade');
+				void result.offsetWidth;
+				result.innerHTML = `
+					<div class="photo" id="result-photo" role="img" aria-label="${recipe.title}">${photoLabel(recipe.title)}</div>
+					<div class="result-body">
+						<span class="title">${recipe.title}</span>
+						<span class="pill">fresh pick</span>
+					</div>`;
+				result.classList.add('fade');
+				const photoEl = document.getElementById('result-photo');
+				if(photoEl) photoEl.style.backgroundImage = svgBackground(recipe.title);
+				resultPill.textContent = 'Ready';
+				controls.classList.add('show-toggle');
+				renderRecipe(recipe);
+				recipeEl.classList.remove('active');
+				toggleBtn.textContent = 'View recipe';
+				toggleBtn.setAttribute('aria-expanded','false');
+			}
+
+			function renderRecipe(recipe){
+				const adjusted = applyAllergenAdjustments(recipe, allergenPrefs);
+				recipeEl.innerHTML = renderRecipeContent(adjusted.sections, adjusted.steps, adjusted.notes);
+			}
+
+			function toggleRecipe(){
+				if(!currentRecipe) return;
+				const isOpen = recipeEl.classList.contains('active');
+				recipeEl.classList.toggle('active');
+				toggleBtn.textContent = isOpen ? 'View recipe' : 'Hide recipe';
+				toggleBtn.setAttribute('aria-expanded',String(!isOpen));
+			}
+
+			chooseBtn.addEventListener('click', ()=> {
+				show(pickRandom());
+			});
+
+			surpriseBtn.addEventListener('click', ()=>{
+				let rounds = 6;
+				const interval = setInterval(()=>{
+					show(pickRandom());
+					rounds -= 1;
+					if(rounds<=0){ clearInterval(interval); }
+				}, 120);
+			});
+
+			allergenInputs.forEach(input=>{
+				input.addEventListener('change', ()=>{
+					const key = input.dataset.allergen;
+					allergenPrefs[key] = input.checked;
+					if(currentRecipe){
+						renderRecipe(currentRecipe);
+					}
+				});
+			});
+
+			allergenTrigger.addEventListener('click', ()=>{
+				const open = allergenMenu.classList.toggle('open');
+				allergenTrigger.setAttribute('aria-expanded', String(open));
+			});
+
+			document.addEventListener('click',(e)=>{
+				if(!allergenMenu.contains(e.target) && e.target !== allergenTrigger){
+					allergenMenu.classList.remove('open');
+					allergenTrigger.setAttribute('aria-expanded','false');
+				}
+			});
+
+			lineupToggle.addEventListener('click', ()=>{
+				showFullLineup = !showFullLineup;
+				buildLineup();
+			});
+
+			toggleBtn.addEventListener('click', toggleRecipe);
+
+			copyBtn.addEventListener('click', async ()=>{
+				const text = result.textContent || '';
+				try{
+					await navigator.clipboard.writeText(text);
+					copyBtn.textContent = 'Copied!';
+					setTimeout(()=> copyBtn.textContent = 'Copy',1000);
+				}catch(e){
+					copyBtn.textContent = 'Copy failed';
+					setTimeout(()=> copyBtn.textContent = 'Copy',1200);
+				}
+			});
+
+			window.addEventListener('keydown',(e)=>{
+				if(e.code === 'Space'){
+					e.preventDefault();
+					chooseBtn.click();
+				}
+				if(e.key && (e.key === 'c' || e.key === 'C')){
+					copyBtn.click();
+				}
+				if(e.key && (e.key === 'r' || e.key === 'R')){
+					toggleBtn.click();
+				}
+			});
+
+			buildLineup();
+			window._recipes = recipes;
+		})();
+	</script>
+</body>
+</html> 
